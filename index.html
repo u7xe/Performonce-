@@ -1,152 +1,219 @@
-<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PC Performance Academy S1</title>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<title>PC Performance Academy · S1</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#0b0b0b;--card:#161616;--line:#2a2a2a;--gold:#f5b82e;--gold2:#c98a0a;--txt:#fff;--mut:#aaa}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px system-ui,sans-serif;min-height:100vh}.wrap{max-width:760px;margin:auto;padding:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
-input,select{font:inherit;border-radius:10px;border:1px solid var(--line);background:#0f0f0f;color:var(--txt);padding:11px;width:100%;margin:5px 0}
-button{font:inherit;border:0;border-radius:10px;padding:10px 15px;margin:4px 2px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111;font-weight:700;cursor:pointer}
-button.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}button.red{background:#7a1c1c;color:white}button.sm{font-size:13px;padding:6px 10px}
-.tabs{display:flex;gap:6px;overflow:auto;margin:10px 0}.tabs button{background:#1d1d1d;color:white;border:1px solid var(--line);white-space:nowrap}.tabs button.on{background:var(--gold);color:#111}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.row>div{min-width:0}.mut{color:var(--mut);font-size:13px}.err{color:#ff7777;font-size:14px}.badge{font-size:11px;padding:3px 8px;border-radius:20px;background:#222;color:var(--gold);border:1px solid var(--gold)}.badge.live{background:#b00020;color:white;border-color:#b00020}
-.top{display:flex;align-items:center;gap:10px}.top b{flex:1}.top small{display:block;color:var(--gold)}.logo{width:62px;height:62px}.qr svg{width:200px;height:200px}a.btn{display:inline-block;text-decoration:none;background:var(--gold);color:#111;font-weight:700;padding:8px 12px;border-radius:9px}
-</style></head><body>
-<svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 200 200"><defs><linearGradient id="g"><stop stop-color="#ffd761"/><stop offset="1" stop-color="#c98a0a"/></linearGradient></defs><circle cx="100" cy="100" r="97" fill="#0a0a0a" stroke="url(#g)" stroke-width="4"/><path fill="url(#g)" d="M65 35h60q35 0 35 35t-35 35H95v35H65zm30 25v20h27q12 0 12-10t-12-10z"/><text x="100" y="165" text-anchor="middle" fill="white" font-size="18" font-weight="bold">PC PERFORMANCE</text><text x="100" y="184" text-anchor="middle" fill="#f5b82e" font-size="10">ACADEMY · S1</text></symbol></svg>
+:root{--bg:#0a0a0a;--card:#141414;--line:#272727;--gold:#f5b82e;--gold2:#c98a0a;--txt:#fff;--mut:#9a9a9a;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 380px at 50% -160px,#3a2a08,transparent),var(--bg);min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 100px}
+.top{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 0 12px;position:sticky;top:0;z-index:5;background:rgba(10,10,10,.92);backdrop-filter:blur(8px)}
+.top .logo{width:46px;height:46px;flex:none}.ttl{flex:1;min-width:0;line-height:1.25}.ttl b{display:block}.ttl small{color:var(--gold)}
+.logo{display:block;width:120px;height:120px;margin:0 auto}
+h2{margin:18px 0 10px;font-size:18px}h3{margin:0 0 8px;font-size:16px;color:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.mut{color:var(--mut);font-size:13px}.err{color:#ff7b7b;font-size:14px;min-height:20px}.center{text-align:center}
+input,select{font:inherit;width:100%;padding:12px;margin:5px 0;border-radius:12px;border:1px solid var(--line);background:#0e0e0e;color:var(--txt)}
+input:focus,select:focus{outline:2px solid var(--gold);border-color:transparent}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 16px;font-weight:700;color:#111;background:linear-gradient(135deg,#ffd761,var(--gold2));display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.full{width:100%}button.sm{padding:7px 12px;font-size:13px}
+button.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+button.danger{background:#6d1a1a;color:#fff}button.icon{background:#1c1c1c;color:var(--gold);padding:10px;border:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.row>div:first-child{min-width:0}.row b{overflow-wrap:anywhere}.acts{display:flex;gap:6px;flex:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--card);color:var(--txt);border:1px solid var(--line);flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;padding:16px;gap:10px;font-weight:600}
+.tile.wide{grid-column:span 2;background:linear-gradient(135deg,#2a1f06,#141414);border-color:#5a4410}
+.tile small{color:var(--mut);font-weight:400}.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(245,184,46,.13);color:var(--gold)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}.chips button{background:#1a1a1a;color:var(--txt);border:1px solid var(--line);white-space:nowrap;font-weight:600;padding:9px 14px}
+.chips button.on{background:var(--gold);color:#111;border-color:var(--gold)}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;border:1px solid var(--gold);color:var(--gold)}
+.badge.live{background:#c0102f;border-color:#c0102f;color:#fff}.badge.live::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.2}}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;justify-content:center;gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(14,14,14,.96);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
+.nav button{flex:1;max-width:120px;flex-direction:column;gap:3px;background:none;color:var(--mut);font-size:11px;padding:6px 4px;font-weight:600}.nav button.on{color:var(--gold)}
+.qr{background:#fff;padding:10px;border-radius:14px;display:inline-block;margin:10px 0}.qr svg{width:200px;height:200px;display:block}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;border:1px solid var(--gold);padding:10px 16px;border-radius:12px;z-index:99;font-size:14px;max-width:90%}
+.empty{text-align:center;color:var(--mut);padding:30px 0}.foot{margin-top:22px;text-align:center}.foot a{color:var(--mut);font-size:12px;cursor:pointer;text-decoration:underline}
+.lbl{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px;margin:6px 0}.lbl input{width:auto;margin:0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 200 200">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd761"/><stop offset="1" stop-color="#c98a0a"/></linearGradient></defs>
+<circle cx="100" cy="100" r="97" fill="#0a0a0a" stroke="url(#g)" stroke-width="4"/>
+<g fill="#f5b82e" opacity=".28" font-family="serif" font-size="11"><text x="28" y="60">F=ma</text><text x="150" y="58">E=mc²</text><text x="22" y="100">ΔG=ΔH-TΔS</text><text x="140" y="96">pH</text><text x="34" y="128">λ=h/p</text><text x="146" y="122">∫</text><text x="62" y="30">v=d/t</text></g>
+<path fill="url(#g)" fill-rule="evenodd" d="M72 36H114Q140 36 140 63Q140 90 114 90H96V116H72ZM96 56H108Q117 56 117 63Q117 70 108 70H96Z"/>
+<text x="100" y="140" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="24" fill="url(#g)">PC</text>
+<text x="100" y="154" text-anchor="middle" font-family="Arial" font-weight="700" font-size="10" letter-spacing="1.5" fill="#fff">PERFORMANCE</text>
+<text x="100" y="164" text-anchor="middle" font-family="Arial" font-size="7" letter-spacing="4" fill="#f5b82e">ACADEMY</text>
+<text x="100" y="176" text-anchor="middle" font-family="Arial" font-size="7" letter-spacing="1" fill="#ddd">PHYSIQUE &amp; CHIMIE</text>
+<circle cx="154" cy="152" r="12" fill="url(#g)"/><text x="154" y="156" text-anchor="middle" font-family="Arial" font-weight="900" font-size="11" fill="#111">S1</text>
+</symbol></svg>
 <div class="wrap" id="app"></div>
 <script>
-/* Add the Supabase Project URL and publishable/anon key from Project Settings > API. */
+// ===== BDL HADO B DYAL SUPABASE =====
 const SUPABASE_URL="https://YOUR-PROJECT.supabase.co";
 const SUPABASE_KEY="YOUR-ANON-PUBLIC-KEY";
+// =====================================
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=s=>document.querySelector(s), app=$("#app");
-const INV=new URLSearchParams(location.search).get("invite");
-const CATS={exam:"Examens",serie:"Séries révision",cours:"Cours",regles:"Règles"};
-let me=null,tab="live",cat="exam",part="algebre";
+const $=s=>document.querySelector(s),app=$("#app");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const logo='<svg class="logo"><use href="#logo"/></svg>';
-function showError(msg){$("#body").innerHTML='<p class="err">'+esc(msg)+'</p>'}
+const P={home:"M3 11l9-8 9 8M5 10v10h14V10",live:"M3 6h12a2 2 0 012 2v8a2 2 0 01-2 2H3zM17 10l4-2v8l-4-2",file:"M6 2h9l5 5v15H6zM14 2v6h6M9 13h6M9 17h6",
+exam:"M9 3h6v3H9zM6 5H5v17h14V5h-1M9 14l2 2 4-4",series:"M4 6h16M4 12h16M4 18h10",book:"M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4zM20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z",
+sigma:"M18 5H6l7 7-7 7h12",users:"M16 8a4 4 0 11-8 0 4 4 0 018 0zM4 21a8 8 0 0116 0",qr:"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v7h-3M14 20h0",
+trash:"M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14",plus:"M12 5v14M5 12h14",out:"M9 3H4v18h5M16 8l4 4-4 4M20 12H9",open:"M7 17L17 7M8 7h9v9",
+check:"M5 12l5 5 10-10",x:"M6 6l12 12M18 6L6 18",copy:"M9 9h11v11H9zM5 15V5h10",up:"M12 16V4M7 9l5-5 5 5M4 20h16",clock:"M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z",shield:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",ban:"M5 5l14 14M12 3a9 9 0 100 18 9 9 0 000-18z"};
+const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${P[n]}"/></svg>`;
+const LOGO='<svg class="logo"><use href="#logo"/></svg>';
+const CATS={exam:["exam","Examens"],serie:["series","Séries"],cours:["book","Cours"],regles:["sigma","Règles"]};
+const INV=new URLSearchParams(location.search).get("invite");
+let me=null,timer=null,state={view:"home",cat:"exam",part:"algebre"};
+const isAdm=()=>me&&me.role==="admin"&&me.status==="approved";
+const fmt=d=>new Date(d).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"});
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3000)}
+const ok=r=>{if(r.error){toast(r.error.message);return false}return true};
+
+async function loadMe(){
+ const{data:{session}}=await db.auth.getSession();
+ if(!session)return null;
+ const{data}=await db.from("profiles").select("*").eq("id",session.user.id).maybeSingle();
+ return data;
+}
 async function init(){
- const {data:{session}}=await db.auth.getSession();
- if(!session)return authView();
- const {data,error}=await db.from("profiles").select("*").eq("id",session.user.id).single();
- if(error||!data)return authView("in",error?error.message:"Profil introuvable");
- me=data;if(me.status!=="approved")return waitView();mainView();
+ clearInterval(timer);me=await loadMe();
+ if(!me)return welcome();
+ if(me.status==="approved")return render();
+ waitView();
 }
-function authView(mode=INV?"up":"in",msg=""){
- app.innerHTML=logo+'<h2 style="text-align:center">PC Performance Academy</h2><p class="mut" style="text-align:center">Physique &amp; Chimie · S1</p><div class="card">'+(INV?'<p class="mut">🎟 Invitation détectée</p>':"")+'<div class="tabs"><button class="'+(mode==="in"?"on":"")+'" onclick="authView(\'in\')">Connexion</button><button class="'+(mode==="up"?"on":"")+'" onclick="authView(\'up\')">Demande d’accès</button></div>'+(mode==="up"?'<input id="fn" placeholder="Nom"><input id="ln" placeholder="Prénom">':"")+'<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Mot de passe (min. 6)"><p class="err">'+esc(msg)+'</p><button onclick="'+(mode==="in"?"login()":"signup()")+'">'+(mode==="in"?"Se connecter":"Envoyer la demande")+'</button></div>';
+
+/* ---------- Entrée (sans mot de passe) ---------- */
+function welcome(msg="",admin=false){
+ app.innerHTML=`<div style="padding-top:calc(28px + env(safe-area-inset-top))">${LOGO}
+ <h2 class="center" style="margin-bottom:2px">PC Performance Academy</h2><p class="mut center" style="margin:0 0 16px">Physique &amp; Chimie · S1</p>
+ <div class="card">${admin?`<h3>${ic("shield",18)} Espace admin</h3><input id="em" type="email" placeholder="Email admin" autocomplete="username"><input id="pw" type="password" placeholder="Mot de passe" autocomplete="current-password">
+ <div class="err">${esc(msg)}</div><button class="full" onclick="adminLogin()">Connexion</button>`:
+ `${INV?`<span class="badge">${ic("qr",14)} Invitation détectée</span>`:""}<h3 style="margin-top:8px">Demande d'accès</h3><p class="mut" style="margin-top:0">Écris ton nom et prénom. L'admin va valider ta demande.</p>
+ <input id="ln" placeholder="Nom" autocomplete="family-name"><input id="fn" placeholder="Prénom" autocomplete="given-name">
+ <div class="err">${esc(msg)}</div><button class="full" onclick="request()">${ic("check",18)} Envoyer la demande</button>`}</div>
+ <div class="foot"><a onclick="welcome('',${!admin})">${admin?"← Retour":"Espace admin"}</a></div></div>`;
 }
-async function login(){
- const {error}=await db.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});
- if(error)return authView("in","Email ou mot de passe incorrect");await init();
+async function request(){
+ const ln=$("#ln").value.trim(),fn=$("#fn").value.trim();
+ if(ln.length<2||fn.length<2)return welcome("Écris ton nom et ton prénom");
+ const{error}=await db.auth.signInAnonymously({options:{data:{full_name:fn+" "+ln,invite:INV||null}}});
+ if(error)return welcome(error.message);
+ init();
 }
-async function signup(){
- const first=$("#fn").value.trim(),last=$("#ln").value.trim(),email=$("#em").value.trim(),password=$("#pw").value;
- if(first.length<2||last.length<2)return authView("up","Écris ton nom et prénom.");
- if(password.length<6)return authView("up","Mot de passe : 6 caractères minimum.");
- const {error}=await db.auth.signUp({email,password,options:{data:{full_name:first+" "+last,invite:INV||null}}});
- if(error)return authView("up",error.message);
- app.innerHTML=logo+'<div class="card"><h3>Demande envoyée</h3><p>Vérifie ton email si une confirmation est demandée. Ensuite, l’admin doit accepter ta demande.</p><button class="ghost" onclick="authView(\'in\')">Connexion</button></div>';
+async function adminLogin(){
+ const{error}=await db.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});
+ if(error)return welcome("Email ou mot de passe incorrect",true);
+ me=await loadMe();
+ if(!isAdm()){await db.auth.signOut();me=null;return welcome("Ce compte n'est pas admin",true)}
+ render();
 }
-async function logout(){await db.auth.signOut();me=null;authView()}
 function waitView(){
- const rejected=me.status==="rejected";
- app.innerHTML=logo+'<div class="card" style="text-align:center"><h3>'+(rejected?"Accès refusé":"Demande en attente")+'</h3><p>'+esc(me.full_name)+'</p><p class="mut">'+(rejected?"L’admin a refusé ta demande.":"L’admin doit accepter ta demande avant l’accès.")+'</p><button class="ghost" onclick="init()">Actualiser</button><button class="ghost" onclick="logout()">Déconnexion</button></div>';
+ const r=me.status==="rejected";
+ app.innerHTML=`<div style="padding-top:calc(28px + env(safe-area-inset-top))">${LOGO}<div class="card center" style="margin-top:18px">
+ <div class="ico" style="margin:0 auto 10px;color:${r?"#ff7b7b":"var(--gold)"}">${ic(r?"ban":"clock",24)}</div>
+ <h3>${r?"Demande refusée":"Demande en attente"}</h3><b>${esc(me.full_name)}</b>
+ <p class="mut">${r?"L'admin a refusé ta demande.":"L'admin doit accepter ta demande. Cette page se met à jour toute seule."}</p>
+ <button class="ghost" onclick="logout()">${ic("out",18)} Quitter</button></div></div>`;
+ if(!r)timer=setInterval(async()=>{const m=await loadMe();if(m&&m.status!==me.status)init()},4000);
 }
-function mainView(){
- const admin=me.role==="admin";
- app.innerHTML='<div class="top">'+logo+'<b>PC Performance Academy<small>S1 · '+esc(me.full_name)+'</small></b><button class="ghost sm" onclick="logout()">Quitter</button></div><div class="tabs"><button id="t-live" onclick="setTab(\'live\')">🔴 Lives</button><button id="t-docs" onclick="setTab(\'docs\')">📄 PDF</button>'+(admin?'<button id="t-req" onclick="setTab(\'req\')">👥 Demandes</button><button id="t-inv" onclick="setTab(\'inv\')">🎟 QR</button>':"")+'</div><div id="body"></div>';
- setTab(tab);
+async function logout(){if(!isAdm()&&!confirm("Si tu quittes, tu devras refaire une demande. Continuer ?"))return;clearInterval(timer);await db.auth.signOut();me=null;welcome()}
+
+/* ---------- Application ---------- */
+function go(v){state.view=v;render()}
+function openTile(v,c){if(c)state.cat=c;go(v)}
+function render(){
+ const adm=isAdm();
+ const items=[["home","home","Accueil"],["live","live","Lives"],["docs","file","PDF"]].concat(adm?[["req","users","Demandes"],["inv","qr","QR"]]:[]);
+ app.innerHTML=`<header class="top">${LOGO}<div class="ttl"><b>PC Performance Academy</b><small>S1 · ${esc(me.full_name)}${adm?" · Admin":""}</small></div><button class="icon" onclick="logout()" aria-label="Quitter">${ic("out",20)}</button></header>
+ <main id="body"><p class="empty">Chargement…</p></main>
+ <nav class="nav">${items.map(([k,i,l])=>`<button class="${state.view===k?"on":""}" onclick="go('${k}')">${ic(i,22)}<span>${l}</span></button>`).join("")}</nav>`;
+ ({home:homeView,live:livesView,docs:docsView,req:reqView,inv:invView}[state.view]||homeView)();
 }
-function setTab(t){
- tab=t;document.querySelectorAll(".tabs>button[id^='t-']").forEach(b=>b.classList.toggle("on",b.id==="t-"+t));
- const f={live:livesView,docs:docsView,req:reqView,inv:invView}[t];if(f)f();
+function homeView(){
+ const first=esc(me.full_name.split(" ")[0]);
+ const T=[["live",null,"live","Lives","Séances en direct et replays",1],["docs","exam","exam","Examens","Sujets d'examens"],["docs","serie","series","Séries","Révision du prof"],["docs","cours","book","Cours","Cours en PDF"],["docs","regles","sigma","Règles","Algèbre et Analyse"]];
+ $("#body").innerHTML=`<h2>Bienvenue ${first}</h2><div class="grid">${T.map(([v,c,i,t,s,w])=>`<button class="tile ${w?"wide":""}" onclick="openTile('${v}',${c?`'${c}'`:"null"})"><span class="ico">${ic(i,24)}</span><span>${t}<br><small>${s}</small></span></button>`).join("")}</div>`;
 }
-const isAdmin=()=>me&&me.role==="admin";
+
 async function livesView(){
- const {data,error}=await db.from("lives").select("*").order("starts_at",{ascending:false});
- if(error)return showError(error.message);
- let html=isAdmin()?'<div class="card"><b>Ajouter un live / replay</b><input id="lt" placeholder="Titre"><input id="lu" type="url" placeholder="Lien https://..."><input id="ld" type="datetime-local"><select id="lk"><option value="live">Live</option><option value="replay">Replay</option></select><button onclick="addLive()">Ajouter</button></div>':"";
- html+=(data||[]).map(l=>'<div class="card row"><div><span class="badge '+(l.kind==="live"?"live":"")+'">'+(l.kind==="live"?"LIVE":"REPLAY")+'</span> <b>'+esc(l.title)+'</b><div class="mut">'+new Date(l.starts_at).toLocaleString("fr-FR")+'</div></div><div><a class="btn" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">Ouvrir</a>'+(isAdmin()?' <button class="red sm" onclick="delRow(\'lives\',\''+l.id+'\')">✕</button>':"")+'</div></div>').join("")||'<p class="mut">Aucun live pour le moment.</p>';
- $("#body").innerHTML=html;
+ const{data,error}=await db.from("lives").select("*").order("starts_at",{ascending:false});
+ if(error)toast(error.message);
+ $("#body").innerHTML=`<h2>Lives</h2>`+(isAdm()?`<div class="card"><h3>Ajouter un live</h3><input id="lt" placeholder="Titre"><input id="lu" placeholder="Lien (https://...)"><input id="ld" type="datetime-local"><select id="lk"><option value="live">Live</option><option value="replay">Replay</option></select><button class="full" onclick="addLive()">${ic("plus",18)} Ajouter</button></div>`:"")+
+ ((data||[]).map(l=>`<div class="card row"><div><span class="badge ${l.kind==="live"?"live":""}">${l.kind==="live"?"LIVE":"REPLAY"}</span><div style="margin:6px 0 2px"><b>${esc(l.title)}</b></div><div class="mut">${fmt(l.starts_at)}</div></div><div class="acts"><a href="${esc(l.url)}" target="_blank" rel="noopener" style="text-decoration:none"><button class="sm">${ic("open",16)} Ouvrir</button></a>${isAdm()?`<button class="danger sm" onclick="del('lives','${l.id}')">${ic("trash",16)}</button>`:""}</div></div>`).join("")||'<p class="empty">Aucun live pour le moment.</p>');
 }
 async function addLive(){
- const title=$("#lt").value.trim(),url=$("#lu").value.trim(),kind=$("#lk").value;
- if(!title||!/^https:\/\//i.test(url))return alert("Titre et lien HTTPS obligatoires.");
- const {error}=await db.from("lives").insert({title,url,kind,starts_at:$("#ld").value?new Date($("#ld").value).toISOString():new Date().toISOString()});
- if(error)alert(error.message);else livesView();
+ const t=$("#lt").value.trim(),u=$("#lu").value.trim();
+ if(!t||!/^https?:\/\//i.test(u))return toast("Titre + lien https obligatoires");
+ const d=$("#ld").value;
+ if(ok(await db.from("lives").insert({title:t,url:u,starts_at:d?new Date(d).toISOString():new Date().toISOString(),kind:$("#lk").value})))livesView();
 }
-async function delRow(table,id,path){
- if(!confirm("Supprimer cet élément ?"))return;
- if(path){const {error}=await db.storage.from("pdfs").remove([path]);if(error)return alert(error.message)}
- const {error}=await db.from(table).delete().eq("id",id);
- if(error)alert(error.message);else setTab(tab);
+async function del(t,id,path){
+ if(!confirm("Supprimer ?"))return;
+ if(path)await db.storage.from("pdfs").remove([path]);
+ if(ok(await db.from(t).delete().eq("id",id)))render();
 }
+
 async function docsView(){
+ const{cat,part}=state;
  let q=db.from("docs").select("*").eq("cat",cat).order("created_at",{ascending:false});
  if(cat==="regles")q=q.eq("part",part);
- const {data,error}=await q;if(error)return showError(error.message);
- let html='<div class="tabs">'+Object.keys(CATS).map(k=>'<button class="'+(cat===k?"on":"")+'" onclick="cat=\''+k+'\';docsView()">'+CATS[k]+'</button>').join("")+'</div>';
- if(cat==="regles")html+='<div class="tabs"><button class="'+(part==="algebre"?"on":"")+'" onclick="part=\'algebre\';docsView()">Algèbre</button><button class="'+(part==="analyse"?"on":"")+'" onclick="part=\'analyse\';docsView()">Analyse</button></div>';
- if(isAdmin())html+='<div class="card"><b>Ajouter un PDF · '+CATS[cat]+(cat==="regles"?" · "+part:"")+'</b><input id="dt" placeholder="Titre"><input id="df" type="file" accept="application/pdf"><button onclick="uploadDoc()">Téléverser</button></div>';
- html+=(data||[]).map(d=>'<div class="card row"><b>📄 '+esc(d.title)+'</b><div><button class="sm" onclick="openDoc(\''+esc(d.path)+'\')">Ouvrir</button>'+(isAdmin()?' <button class="red sm" onclick="delRow(\'docs\',\''+d.id+'\',\''+esc(d.path)+'\')">✕</button>':"")+'</div></div>').join("")||'<p class="mut">Aucun PDF ici.</p>';
- $("#body").innerHTML=html;
+ const{data,error}=await q;if(error)toast(error.message);
+ $("#body").innerHTML=`<h2>Documents PDF</h2><div class="chips">${Object.entries(CATS).map(([k,[i,l]])=>`<button class="${k===cat?"on":""}" onclick="state.cat='${k}';docsView()">${ic(i,16)} ${l}</button>`).join("")}</div>
+ ${cat==="regles"?`<div class="chips"><button class="${part==="algebre"?"on":""}" onclick="state.part='algebre';docsView()">Algèbre</button><button class="${part==="analyse"?"on":""}" onclick="state.part='analyse';docsView()">Analyse</button></div>`:""}
+ ${isAdm()?`<div class="card"><h3>Ajouter un PDF · ${CATS[cat][1]}${cat==="regles"?" · "+(part==="algebre"?"Algèbre":"Analyse"):""}</h3><input id="dt" placeholder="Titre"><input id="df" type="file" accept="application/pdf"><button class="full" onclick="upDoc()">${ic("up",18)} Téléverser</button></div>`:""}
+ ${(data||[]).map(d=>`<div class="card row"><div class="row" style="justify-content:flex-start"><span class="ico">${ic("file",22)}</span><div><b>${esc(d.title)}</b><div class="mut">${fmt(d.created_at)}</div></div></div><div class="acts"><button class="sm" onclick="openDoc('${esc(d.path)}')">${ic("open",16)} Ouvrir</button>${isAdm()?`<button class="danger sm" onclick="del('docs','${d.id}','${esc(d.path)}')">${ic("trash",16)}</button>`:""}</div></div>`).join("")||'<p class="empty">Aucun PDF dans cette section.</p>'}`;
 }
-async function uploadDoc(){
- const f=$("#df").files[0],title=$("#dt").value.trim();
- if(!f||!title)return alert("Titre et fichier PDF obligatoires.");
- if(f.type!=="application/pdf")return alert("Seuls les fichiers PDF sont acceptés.");
- if(f.size>25*1024*1024)return alert("PDF trop volumineux (maximum 25 Mo).");
+async function upDoc(){
+ const f=$("#df").files[0],t=$("#dt").value.trim();
+ if(!t||!f)return toast("Titre + fichier PDF obligatoires");
+ if(f.type!=="application/pdf")return toast("Le fichier doit être un PDF");
  const path=crypto.randomUUID()+".pdf";
- const up=await db.storage.from("pdfs").upload(path,f,{contentType:"application/pdf",upsert:false});
- if(up.error)return alert(up.error.message);
- const {error}=await db.from("docs").insert({title,cat,part:cat==="regles"?part:null,path});
- if(error){await db.storage.from("pdfs").remove([path]);return alert(error.message)}
- docsView();
+ if(!ok(await db.storage.from("pdfs").upload(path,f,{contentType:"application/pdf"})))return;
+ if(ok(await db.from("docs").insert({title:t,cat:state.cat,part:state.cat==="regles"?state.part:null,path})))docsView();
 }
-async function openDoc(path){
- const w=window.open("about:blank","_blank");
- const {data,error}=await db.storage.from("pdfs").createSignedUrl(path,300);
- if(error){if(w)w.close();return alert(error.message)}
+async function openDoc(p){
+ const w=window.open("","_blank");
+ const{data,error}=await db.storage.from("pdfs").createSignedUrl(p,3600);
+ if(error){if(w)w.close();return toast(error.message)}
  if(w)w.location=data.signedUrl;else location.href=data.signedUrl;
 }
+
 async function reqView(){
- const {data,error}=await db.from("profiles").select("*").order("created_at",{ascending:false});
- if(error)return showError(error.message);
- const labels={pending:"En attente",approved:"Accepté",rejected:"Refusé"};
- $("#body").innerHTML=(data||[]).filter(p=>p.id!==me.id).map(p=>'<div class="card"><div class="row"><div><b>'+esc(p.full_name)+'</b><div class="mut">'+esc(p.email)+(p.invite_label?" · 🎟 "+esc(p.invite_label):"")+'</div></div><span class="badge">'+labels[p.status]+'</span></div><div style="margin-top:8px">'+(p.status!=="approved"?'<button class="sm" onclick="setStatus(\''+p.id+'\',\'approved\')">Accepter</button> ':"")+(p.status!=="rejected"?'<button class="red sm" onclick="setStatus(\''+p.id+'\',\'rejected\')">Refuser</button>':"")+'</div></div>').join("")||'<p class="mut">Aucune demande.</p>';
+ const{data,error}=await db.from("profiles").select("*").order("created_at",{ascending:false});
+ if(error)toast(error.message);
+ const L={pending:"En attente",approved:"Accepté",rejected:"Refusé"},o={pending:0,rejected:1,approved:2};
+ const list=(data||[]).filter(p=>p.id!==me.id).sort((a,b)=>o[a.status]-o[b.status]);
+ $("#body").innerHTML=`<h2>Demandes d'accès</h2>`+(list.map(p=>`<div class="card"><div class="row"><div><b>${esc(p.full_name)}</b><div class="mut">${p.invite_label?"QR : "+esc(p.invite_label)+" · ":""}${fmt(p.created_at)}</div></div><span class="badge">${L[p.status]}</span></div>
+ <div class="acts" style="margin-top:10px">${p.status!=="approved"?`<button class="sm" onclick="setSt('${p.id}','approved')">${ic("check",16)} Accepter</button>`:""}${p.status!=="rejected"?`<button class="danger sm" onclick="setSt('${p.id}','rejected')">${ic("x",16)} ${p.status==="approved"?"Bloquer":"Refuser"}</button>`:""}</div></div>`).join("")||'<p class="empty">Aucune demande.</p>');
 }
-async function setStatus(id,status){
- const {error}=await db.from("profiles").update({status}).eq("id",id);
- if(error)alert(error.message);else reqView();
-}
+async function setSt(id,status){if(ok(await db.from("profiles").update({status}).eq("id",id)))reqView()}
+
 async function invView(){
- const {data,error}=await db.from("invites").select("*").order("created_at",{ascending:false});
- if(error)return showError(error.message);
+ const{data,error}=await db.from("invites").select("*").order("created_at",{ascending:false});
+ if(error)toast(error.message);
  const base=location.origin+location.pathname;
- let html='<div class="card"><b>Nouvelle invitation QR</b><input id="il" placeholder="Nom (ex. Qsm A)"><label class="mut"><input id="ia" type="checkbox" style="width:auto"> Accepter automatiquement</label><br><button onclick="addInvite()">Créer le QR</button></div>';
- html+=(data||[]).map(i=>{
-  const url=base+"?invite="+encodeURIComponent(i.code),qr=qrcode(0,"M");qr.addData(url);qr.make();
-  return '<div class="card" style="text-align:center"><div class="row"><b>'+esc(i.label)+'</b><span class="badge">'+(i.auto_approve?"Auto":"Manuel")+(i.active?"":" · désactivé")+'</span></div><div class="qr" style="background:white;padding:10px;border-radius:12px;display:inline-block;margin:10px">'+qr.createSvgTag(5,0)+'</div><div class="mut" style="word-break:break-all">'+esc(url)+'</div><button class="sm" onclick="copyInvite(\''+esc(url)+'\')">Copier le lien</button><button class="ghost sm" onclick="toggleInvite(\''+i.code+'\','+(!i.active)+')">'+(i.active?"Désactiver":"Activer")+'</button><button class="red sm" onclick="deleteInvite(\''+i.code+'\')">Supprimer</button></div>';
- }).join("")||'<p class="mut">Aucune invitation.</p>';
- $("#body").innerHTML=html;
+ $("#body").innerHTML=`<h2>Invitations QR</h2><div class="card"><h3>Nouvelle invitation</h3><input id="il" placeholder="Nom (ex: Groupe A)"><label class="lbl"><input id="ia" type="checkbox"> Accepter automatiquement</label><button class="full" onclick="addInv()">${ic("qr",18)} Créer le QR</button></div>`+
+ ((data||[]).map(i=>{const url=base+"?invite="+i.code,q=qrcode(0,"M");q.addData(url);q.make();
+ return `<div class="card center"><div class="row"><b>${esc(i.label)}</b><span class="badge">${i.auto_approve?"Auto":"Manuel"}${i.active?"":" · off"}</span></div><div class="qr">${q.createSvgTag(5,0)}</div><div class="mut" style="word-break:break-all">${esc(url)}</div>
+ <div class="acts" style="justify-content:center;margin-top:10px"><button class="sm" onclick="copyInv('${i.code}')">${ic("copy",16)} Copier</button><button class="ghost sm" onclick="togInv('${i.code}',${!i.active})">${i.active?"Désactiver":"Activer"}</button><button class="danger sm" onclick="delInv('${i.code}')">${ic("trash",16)}</button></div></div>`}).join("")||'<p class="empty">Aucune invitation.</p>');
 }
-async function addInvite(){
- const label=$("#il").value.trim();if(!label)return alert("Écris un nom.");
- const {error}=await db.from("invites").insert({code:crypto.randomUUID().replace(/-/g,"").slice(0,12),label,auto_approve:$("#ia").checked});
- if(error)alert(error.message);else invView();
+async function addInv(){
+ const l=$("#il").value.trim();if(!l)return toast("Écris un nom");
+ if(ok(await db.from("invites").insert({code:crypto.randomUUID().replace(/-/g,"").slice(0,10),label:l,auto_approve:$("#ia").checked})))invView();
 }
-async function copyInvite(url){try{await navigator.clipboard.writeText(url);alert("Lien copié.")}catch(e){alert("Copie impossible sur ce navigateur.")}}
-async function toggleInvite(code,active){
- const {error}=await db.from("invites").update({active}).eq("code",code);
- if(error)alert(error.message);else invView();
-}
-async function deleteInvite(code){
- if(!confirm("Supprimer cette invitation ?"))return;
- const {error}=await db.from("invites").delete().eq("code",code);
- if(error)alert(error.message);else invView();
-}
+async function copyInv(c){try{await navigator.clipboard.writeText(location.origin+location.pathname+"?invite="+c);toast("Lien copié")}catch(e){toast("Copie impossible")}}
+async function togInv(c,a){if(ok(await db.from("invites").update({active:a}).eq("code",c)))invView()}
+async function delInv(c){if(confirm("Supprimer ?")&&ok(await db.from("invites").delete().eq("code",c)))invView()}
 init();
-</script></body></html>
+</script>
+</body>
+</html>
