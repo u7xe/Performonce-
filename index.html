@@ -36,7 +36,7 @@ async function init(){
  me=data;if(me.status!=="approved")return waitView();mainView();
 }
 function authView(mode=INV?"up":"in",msg=""){
- app.innerHTML=logo+'<h2 style="text-align:center">PC Performance Academy</h2><p class="mut" style="text-align:center">Physique &amp; Chimie · S1</p><div class="card">'+(INV?'<p class="mut">🎟 Invitation détectée</p>':"")+'<div class="tabs"><button class="'+(mode==="in"?"on":"")+'" onclick="authView(\\'in\\')">Connexion</button><button class="'+(mode==="up"?"on":"")+'" onclick="authView(\\'up\\')">Demande d’accès</button></div>'+(mode==="up"?'<input id="fn" placeholder="Nom"><input id="ln" placeholder="Prénom">':"")+'<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Mot de passe (min. 6)"><p class="err">'+esc(msg)+'</p><button onclick="'+(mode==="in"?"login()":"signup()")+'">'+(mode==="in"?"Se connecter":"Envoyer la demande")+'</button></div>';
+ app.innerHTML=logo+'<h2 style="text-align:center">PC Performance Academy</h2><p class="mut" style="text-align:center">Physique &amp; Chimie · S1</p><div class="card">'+(INV?'<p class="mut">🎟 Invitation détectée</p>':"")+'<div class="tabs"><button class="'+(mode==="in"?"on":"")+'" onclick="authView(\'in\')">Connexion</button><button class="'+(mode==="up"?"on":"")+'" onclick="authView(\'up\')">Demande d’accès</button></div>'+(mode==="up"?'<input id="fn" placeholder="Nom"><input id="ln" placeholder="Prénom">':"")+'<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Mot de passe (min. 6)"><p class="err">'+esc(msg)+'</p><button onclick="'+(mode==="in"?"login()":"signup()")+'">'+(mode==="in"?"Se connecter":"Envoyer la demande")+'</button></div>';
 }
 async function login(){
  const {error}=await db.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});
@@ -48,7 +48,7 @@ async function signup(){
  if(password.length<6)return authView("up","Mot de passe : 6 caractères minimum.");
  const {error}=await db.auth.signUp({email,password,options:{data:{full_name:first+" "+last,invite:INV||null}}});
  if(error)return authView("up",error.message);
- app.innerHTML=logo+'<div class="card"><h3>Demande envoyée</h3><p>Vérifie ton email si une confirmation est demandée. Ensuite, l’admin doit accepter ta demande.</p><button class="ghost" onclick="authView(\\'in\\')">Connexion</button></div>';
+ app.innerHTML=logo+'<div class="card"><h3>Demande envoyée</h3><p>Vérifie ton email si une confirmation est demandée. Ensuite, l’admin doit accepter ta demande.</p><button class="ghost" onclick="authView(\'in\')">Connexion</button></div>';
 }
 async function logout(){await db.auth.signOut();me=null;authView()}
 function waitView(){
@@ -57,7 +57,7 @@ function waitView(){
 }
 function mainView(){
  const admin=me.role==="admin";
- app.innerHTML='<div class="top">'+logo+'<b>PC Performance Academy<small>S1 · '+esc(me.full_name)+'</small></b><button class="ghost sm" onclick="logout()">Quitter</button></div><div class="tabs"><button id="t-live" onclick="setTab(\\'live\\')">🔴 Lives</button><button id="t-docs" onclick="setTab(\\'docs\\')">📄 PDF</button>'+(admin?'<button id="t-req" onclick="setTab(\\'req\\')">👥 Demandes</button><button id="t-inv" onclick="setTab(\\'inv\\')">🎟 QR</button>':"")+'</div><div id="body"></div>';
+ app.innerHTML='<div class="top">'+logo+'<b>PC Performance Academy<small>S1 · '+esc(me.full_name)+'</small></b><button class="ghost sm" onclick="logout()">Quitter</button></div><div class="tabs"><button id="t-live" onclick="setTab(\'live\')">🔴 Lives</button><button id="t-docs" onclick="setTab(\'docs\')">📄 PDF</button>'+(admin?'<button id="t-req" onclick="setTab(\'req\')">👥 Demandes</button><button id="t-inv" onclick="setTab(\'inv\')">🎟 QR</button>':"")+'</div><div id="body"></div>';
  setTab(tab);
 }
 function setTab(t){
@@ -69,12 +69,12 @@ async function livesView(){
  const {data,error}=await db.from("lives").select("*").order("starts_at",{ascending:false});
  if(error)return showError(error.message);
  let html=isAdmin()?'<div class="card"><b>Ajouter un live / replay</b><input id="lt" placeholder="Titre"><input id="lu" type="url" placeholder="Lien https://..."><input id="ld" type="datetime-local"><select id="lk"><option value="live">Live</option><option value="replay">Replay</option></select><button onclick="addLive()">Ajouter</button></div>':"";
- html+=(data||[]).map(l=>'<div class="card row"><div><span class="badge '+(l.kind==="live"?"live":"")+'">'+(l.kind==="live"?"LIVE":"REPLAY")+'</span> <b>'+esc(l.title)+'</b><div class="mut">'+new Date(l.starts_at).toLocaleString("fr-FR")+'</div></div><div><a class="btn" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">Ouvrir</a>'+(isAdmin()?' <button class="red sm" onclick="delRow(\\'lives\\',\\''+l.id+'\\')">✕</button>':"")+'</div></div>').join("")||'<p class="mut">Aucun live pour le moment.</p>';
+ html+=(data||[]).map(l=>'<div class="card row"><div><span class="badge '+(l.kind==="live"?"live":"")+'">'+(l.kind==="live"?"LIVE":"REPLAY")+'</span> <b>'+esc(l.title)+'</b><div class="mut">'+new Date(l.starts_at).toLocaleString("fr-FR")+'</div></div><div><a class="btn" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">Ouvrir</a>'+(isAdmin()?' <button class="red sm" onclick="delRow(\'lives\',\''+l.id+'\')">✕</button>':"")+'</div></div>').join("")||'<p class="mut">Aucun live pour le moment.</p>';
  $("#body").innerHTML=html;
 }
 async function addLive(){
  const title=$("#lt").value.trim(),url=$("#lu").value.trim(),kind=$("#lk").value;
- if(!title||!/^https:\\/\\//i.test(url))return alert("Titre et lien HTTPS obligatoires.");
+ if(!title||!/^https:\/\//i.test(url))return alert("Titre et lien HTTPS obligatoires.");
  const {error}=await db.from("lives").insert({title,url,kind,starts_at:$("#ld").value?new Date($("#ld").value).toISOString():new Date().toISOString()});
  if(error)alert(error.message);else livesView();
 }
@@ -88,10 +88,10 @@ async function docsView(){
  let q=db.from("docs").select("*").eq("cat",cat).order("created_at",{ascending:false});
  if(cat==="regles")q=q.eq("part",part);
  const {data,error}=await q;if(error)return showError(error.message);
- let html='<div class="tabs">'+Object.keys(CATS).map(k=>'<button class="'+(cat===k?"on":"")+'" onclick="cat=\\''+k+'\\';docsView()">'+CATS[k]+'</button>').join("")+'</div>';
- if(cat==="regles")html+='<div class="tabs"><button class="'+(part==="algebre"?"on":"")+'" onclick="part=\\'algebre\\';docsView()">Algèbre</button><button class="'+(part==="analyse"?"on":"")+'" onclick="part=\\'analyse\\';docsView()">Analyse</button></div>';
+ let html='<div class="tabs">'+Object.keys(CATS).map(k=>'<button class="'+(cat===k?"on":"")+'" onclick="cat=\''+k+'\';docsView()">'+CATS[k]+'</button>').join("")+'</div>';
+ if(cat==="regles")html+='<div class="tabs"><button class="'+(part==="algebre"?"on":"")+'" onclick="part=\'algebre\';docsView()">Algèbre</button><button class="'+(part==="analyse"?"on":"")+'" onclick="part=\'analyse\';docsView()">Analyse</button></div>';
  if(isAdmin())html+='<div class="card"><b>Ajouter un PDF · '+CATS[cat]+(cat==="regles"?" · "+part:"")+'</b><input id="dt" placeholder="Titre"><input id="df" type="file" accept="application/pdf"><button onclick="uploadDoc()">Téléverser</button></div>';
- html+=(data||[]).map(d=>'<div class="card row"><b>📄 '+esc(d.title)+'</b><div><button class="sm" onclick="openDoc(\\''+esc(d.path)+'\\')">Ouvrir</button>'+(isAdmin()?' <button class="red sm" onclick="delRow(\\'docs\\',\\''+d.id+'\\',\\''+esc(d.path)+'\\')">✕</button>':"")+'</div></div>').join("")||'<p class="mut">Aucun PDF ici.</p>';
+ html+=(data||[]).map(d=>'<div class="card row"><b>📄 '+esc(d.title)+'</b><div><button class="sm" onclick="openDoc(\''+esc(d.path)+'\')">Ouvrir</button>'+(isAdmin()?' <button class="red sm" onclick="delRow(\'docs\',\''+d.id+'\',\''+esc(d.path)+'\')">✕</button>':"")+'</div></div>').join("")||'<p class="mut">Aucun PDF ici.</p>';
  $("#body").innerHTML=html;
 }
 async function uploadDoc(){
@@ -116,7 +116,7 @@ async function reqView(){
  const {data,error}=await db.from("profiles").select("*").order("created_at",{ascending:false});
  if(error)return showError(error.message);
  const labels={pending:"En attente",approved:"Accepté",rejected:"Refusé"};
- $("#body").innerHTML=(data||[]).filter(p=>p.id!==me.id).map(p=>'<div class="card"><div class="row"><div><b>'+esc(p.full_name)+'</b><div class="mut">'+esc(p.email)+(p.invite_label?" · 🎟 "+esc(p.invite_label):"")+'</div></div><span class="badge">'+labels[p.status]+'</span></div><div style="margin-top:8px">'+(p.status!=="approved"?'<button class="sm" onclick="setStatus(\\''+p.id+'\\',\\'approved\\')">Accepter</button> ':"")+(p.status!=="rejected"?'<button class="red sm" onclick="setStatus(\\''+p.id+'\\',\\'rejected\\')">Refuser</button>':"")+'</div></div>').join("")||'<p class="mut">Aucune demande.</p>';
+ $("#body").innerHTML=(data||[]).filter(p=>p.id!==me.id).map(p=>'<div class="card"><div class="row"><div><b>'+esc(p.full_name)+'</b><div class="mut">'+esc(p.email)+(p.invite_label?" · 🎟 "+esc(p.invite_label):"")+'</div></div><span class="badge">'+labels[p.status]+'</span></div><div style="margin-top:8px">'+(p.status!=="approved"?'<button class="sm" onclick="setStatus(\''+p.id+'\',\'approved\')">Accepter</button> ':"")+(p.status!=="rejected"?'<button class="red sm" onclick="setStatus(\''+p.id+'\',\'rejected\')">Refuser</button>':"")+'</div></div>').join("")||'<p class="mut">Aucune demande.</p>';
 }
 async function setStatus(id,status){
  const {error}=await db.from("profiles").update({status}).eq("id",id);
@@ -129,7 +129,7 @@ async function invView(){
  let html='<div class="card"><b>Nouvelle invitation QR</b><input id="il" placeholder="Nom (ex. Qsm A)"><label class="mut"><input id="ia" type="checkbox" style="width:auto"> Accepter automatiquement</label><br><button onclick="addInvite()">Créer le QR</button></div>';
  html+=(data||[]).map(i=>{
   const url=base+"?invite="+encodeURIComponent(i.code),qr=qrcode(0,"M");qr.addData(url);qr.make();
-  return '<div class="card" style="text-align:center"><div class="row"><b>'+esc(i.label)+'</b><span class="badge">'+(i.auto_approve?"Auto":"Manuel")+(i.active?"":" · désactivé")+'</span></div><div class="qr" style="background:white;padding:10px;border-radius:12px;display:inline-block;margin:10px">'+qr.createSvgTag(5,0)+'</div><div class="mut" style="word-break:break-all">'+esc(url)+'</div><button class="sm" onclick="copyInvite(\\''+esc(url)+'\\')">Copier le lien</button><button class="ghost sm" onclick="toggleInvite(\\''+i.code+'\\','+(!i.active)+')">'+(i.active?"Désactiver":"Activer")+'</button><button class="red sm" onclick="deleteInvite(\\''+i.code+'\\')">Supprimer</button></div>';
+  return '<div class="card" style="text-align:center"><div class="row"><b>'+esc(i.label)+'</b><span class="badge">'+(i.auto_approve?"Auto":"Manuel")+(i.active?"":" · désactivé")+'</span></div><div class="qr" style="background:white;padding:10px;border-radius:12px;display:inline-block;margin:10px">'+qr.createSvgTag(5,0)+'</div><div class="mut" style="word-break:break-all">'+esc(url)+'</div><button class="sm" onclick="copyInvite(\''+esc(url)+'\')">Copier le lien</button><button class="ghost sm" onclick="toggleInvite(\''+i.code+'\','+(!i.active)+')">'+(i.active?"Désactiver":"Activer")+'</button><button class="red sm" onclick="deleteInvite(\''+i.code+'\')">Supprimer</button></div>';
  }).join("")||'<p class="mut">Aucune invitation.</p>';
  $("#body").innerHTML=html;
 }
