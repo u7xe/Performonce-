@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PC Performance Academy S1</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--card:#161616;--line:#2a2a2a;--gold:#f5b82e;--gold2:#c98a0a;--txt:#fff;--mut:#aaa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px system-ui,sans-serif;min-height:100vh}.wrap{max-width:760px;margin:auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+input,select{font:inherit;border-radius:10px;border:1px solid var(--line);background:#0f0f0f;color:var(--txt);padding:11px;width:100%;margin:5px 0}
+button{font:inherit;border:0;border-radius:10px;padding:10px 15px;margin:4px 2px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}button.red{background:#7a1c1c;color:white}button.sm{font-size:13px;padding:6px 10px}
+.tabs{display:flex;gap:6px;overflow:auto;margin:10px 0}.tabs button{background:#1d1d1d;color:white;border:1px solid var(--line);white-space:nowrap}.tabs button.on{background:var(--gold);color:#111}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.row>div{min-width:0}.mut{color:var(--mut);font-size:13px}.err{color:#ff7777;font-size:14px}.badge{font-size:11px;padding:3px 8px;border-radius:20px;background:#222;color:var(--gold);border:1px solid var(--gold)}.badge.live{background:#b00020;color:white;border-color:#b00020}
+.top{display:flex;align-items:center;gap:10px}.top b{flex:1}.top small{display:block;color:var(--gold)}.logo{width:62px;height:62px}.qr svg{width:200px;height:200px}a.btn{display:inline-block;text-decoration:none;background:var(--gold);color:#111;font-weight:700;padding:8px 12px;border-radius:9px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 200 200"><defs><linearGradient id="g"><stop stop-color="#ffd761"/><stop offset="1" stop-color="#c98a0a"/></linearGradient></defs><circle cx="100" cy="100" r="97" fill="#0a0a0a" stroke="url(#g)" stroke-width="4"/><path fill="url(#g)" d="M65 35h60q35 0 35 35t-35 35H95v35H65zm30 25v20h27q12 0 12-10t-12-10z"/><text x="100" y="165" text-anchor="middle" fill="white" font-size="18" font-weight="bold">PC PERFORMANCE</text><text x="100" y="184" text-anchor="middle" fill="#f5b82e" font-size="10">ACADEMY · S1</text></symbol></svg>
+<div class="wrap" id="app"></div>
+<script>
+/* Add the Supabase Project URL and publishable/anon key from Project Settings > API. */
+const SUPABASE_URL="https://YOUR-PROJECT.supabase.co";
+const SUPABASE_KEY="YOUR-ANON-PUBLIC-KEY";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=s=>document.querySelector(s), app=$("#app");
+const INV=new URLSearchParams(location.search).get("invite");
+const CATS={exam:"Examens",serie:"Séries révision",cours:"Cours",regles:"Règles"};
+let me=null,tab="live",cat="exam",part="algebre";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const logo='<svg class="logo"><use href="#logo"/></svg>';
+function showError(msg){$("#body").innerHTML='<p class="err">'+esc(msg)+'</p>'}
+async function init(){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session)return authView();
+ const {data,error}=await db.from("profiles").select("*").eq("id",session.user.id).single();
+ if(error||!data)return authView("in",error?error.message:"Profil introuvable");
+ me=data;if(me.status!=="approved")return waitView();mainView();
+}
+function authView(mode=INV?"up":"in",msg=""){
+ app.innerHTML=logo+'<h2 style="text-align:center">PC Performance Academy</h2><p class="mut" style="text-align:center">Physique &amp; Chimie · S1</p><div class="card">'+(INV?'<p class="mut">🎟 Invitation détectée</p>':"")+'<div class="tabs"><button class="'+(mode==="in"?"on":"")+'" onclick="authView(\\'in\\')">Connexion</button><button class="'+(mode==="up"?"on":"")+'" onclick="authView(\\'up\\')">Demande d’accès</button></div>'+(mode==="up"?'<input id="fn" placeholder="Nom"><input id="ln" placeholder="Prénom">':"")+'<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Mot de passe (min. 6)"><p class="err">'+esc(msg)+'</p><button onclick="'+(mode==="in"?"login()":"signup()")+'">'+(mode==="in"?"Se connecter":"Envoyer la demande")+'</button></div>';
+}
+async function login(){
+ const {error}=await db.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});
+ if(error)return authView("in","Email ou mot de passe incorrect");await init();
+}
+async function signup(){
+ const first=$("#fn").value.trim(),last=$("#ln").value.trim(),email=$("#em").value.trim(),password=$("#pw").value;
+ if(first.length<2||last.length<2)return authView("up","Écris ton nom et prénom.");
+ if(password.length<6)return authView("up","Mot de passe : 6 caractères minimum.");
+ const {error}=await db.auth.signUp({email,password,options:{data:{full_name:first+" "+last,invite:INV||null}}});
+ if(error)return authView("up",error.message);
+ app.innerHTML=logo+'<div class="card"><h3>Demande envoyée</h3><p>Vérifie ton email si une confirmation est demandée. Ensuite, l’admin doit accepter ta demande.</p><button class="ghost" onclick="authView(\\'in\\')">Connexion</button></div>';
+}
+async function logout(){await db.auth.signOut();me=null;authView()}
+function waitView(){
+ const rejected=me.status==="rejected";
+ app.innerHTML=logo+'<div class="card" style="text-align:center"><h3>'+(rejected?"Accès refusé":"Demande en attente")+'</h3><p>'+esc(me.full_name)+'</p><p class="mut">'+(rejected?"L’admin a refusé ta demande.":"L’admin doit accepter ta demande avant l’accès.")+'</p><button class="ghost" onclick="init()">Actualiser</button><button class="ghost" onclick="logout()">Déconnexion</button></div>';
+}
+function mainView(){
+ const admin=me.role==="admin";
+ app.innerHTML='<div class="top">'+logo+'<b>PC Performance Academy<small>S1 · '+esc(me.full_name)+'</small></b><button class="ghost sm" onclick="logout()">Quitter</button></div><div class="tabs"><button id="t-live" onclick="setTab(\\'live\\')">🔴 Lives</button><button id="t-docs" onclick="setTab(\\'docs\\')">📄 PDF</button>'+(admin?'<button id="t-req" onclick="setTab(\\'req\\')">👥 Demandes</button><button id="t-inv" onclick="setTab(\\'inv\\')">🎟 QR</button>':"")+'</div><div id="body"></div>';
+ setTab(tab);
+}
+function setTab(t){
+ tab=t;document.querySelectorAll(".tabs>button[id^='t-']").forEach(b=>b.classList.toggle("on",b.id==="t-"+t));
+ const f={live:livesView,docs:docsView,req:reqView,inv:invView}[t];if(f)f();
+}
+const isAdmin=()=>me&&me.role==="admin";
+async function livesView(){
+ const {data,error}=await db.from("lives").select("*").order("starts_at",{ascending:false});
+ if(error)return showError(error.message);
+ let html=isAdmin()?'<div class="card"><b>Ajouter un live / replay</b><input id="lt" placeholder="Titre"><input id="lu" type="url" placeholder="Lien https://..."><input id="ld" type="datetime-local"><select id="lk"><option value="live">Live</option><option value="replay">Replay</option></select><button onclick="addLive()">Ajouter</button></div>':"";
+ html+=(data||[]).map(l=>'<div class="card row"><div><span class="badge '+(l.kind==="live"?"live":"")+'">'+(l.kind==="live"?"LIVE":"REPLAY")+'</span> <b>'+esc(l.title)+'</b><div class="mut">'+new Date(l.starts_at).toLocaleString("fr-FR")+'</div></div><div><a class="btn" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">Ouvrir</a>'+(isAdmin()?' <button class="red sm" onclick="delRow(\\'lives\\',\\''+l.id+'\\')">✕</button>':"")+'</div></div>').join("")||'<p class="mut">Aucun live pour le moment.</p>';
+ $("#body").innerHTML=html;
+}
+async function addLive(){
+ const title=$("#lt").value.trim(),url=$("#lu").value.trim(),kind=$("#lk").value;
+ if(!title||!/^https:\\/\\//i.test(url))return alert("Titre et lien HTTPS obligatoires.");
+ const {error}=await db.from("lives").insert({title,url,kind,starts_at:$("#ld").value?new Date($("#ld").value).toISOString():new Date().toISOString()});
+ if(error)alert(error.message);else livesView();
+}
+async function delRow(table,id,path){
+ if(!confirm("Supprimer cet élément ?"))return;
+ if(path){const {error}=await db.storage.from("pdfs").remove([path]);if(error)return alert(error.message)}
+ const {error}=await db.from(table).delete().eq("id",id);
+ if(error)alert(error.message);else setTab(tab);
+}
+async function docsView(){
+ let q=db.from("docs").select("*").eq("cat",cat).order("created_at",{ascending:false});
+ if(cat==="regles")q=q.eq("part",part);
+ const {data,error}=await q;if(error)return showError(error.message);
+ let html='<div class="tabs">'+Object.keys(CATS).map(k=>'<button class="'+(cat===k?"on":"")+'" onclick="cat=\\''+k+'\\';docsView()">'+CATS[k]+'</button>').join("")+'</div>';
+ if(cat==="regles")html+='<div class="tabs"><button class="'+(part==="algebre"?"on":"")+'" onclick="part=\\'algebre\\';docsView()">Algèbre</button><button class="'+(part==="analyse"?"on":"")+'" onclick="part=\\'analyse\\';docsView()">Analyse</button></div>';
+ if(isAdmin())html+='<div class="card"><b>Ajouter un PDF · '+CATS[cat]+(cat==="regles"?" · "+part:"")+'</b><input id="dt" placeholder="Titre"><input id="df" type="file" accept="application/pdf"><button onclick="uploadDoc()">Téléverser</button></div>';
+ html+=(data||[]).map(d=>'<div class="card row"><b>📄 '+esc(d.title)+'</b><div><button class="sm" onclick="openDoc(\\''+esc(d.path)+'\\')">Ouvrir</button>'+(isAdmin()?' <button class="red sm" onclick="delRow(\\'docs\\',\\''+d.id+'\\',\\''+esc(d.path)+'\\')">✕</button>':"")+'</div></div>').join("")||'<p class="mut">Aucun PDF ici.</p>';
+ $("#body").innerHTML=html;
+}
+async function uploadDoc(){
+ const f=$("#df").files[0],title=$("#dt").value.trim();
+ if(!f||!title)return alert("Titre et fichier PDF obligatoires.");
+ if(f.type!=="application/pdf")return alert("Seuls les fichiers PDF sont acceptés.");
+ if(f.size>25*1024*1024)return alert("PDF trop volumineux (maximum 25 Mo).");
+ const path=crypto.randomUUID()+".pdf";
+ const up=await db.storage.from("pdfs").upload(path,f,{contentType:"application/pdf",upsert:false});
+ if(up.error)return alert(up.error.message);
+ const {error}=await db.from("docs").insert({title,cat,part:cat==="regles"?part:null,path});
+ if(error){await db.storage.from("pdfs").remove([path]);return alert(error.message)}
+ docsView();
+}
+async function openDoc(path){
+ const w=window.open("about:blank","_blank");
+ const {data,error}=await db.storage.from("pdfs").createSignedUrl(path,300);
+ if(error){if(w)w.close();return alert(error.message)}
+ if(w)w.location=data.signedUrl;else location.href=data.signedUrl;
+}
+async function reqView(){
+ const {data,error}=await db.from("profiles").select("*").order("created_at",{ascending:false});
+ if(error)return showError(error.message);
+ const labels={pending:"En attente",approved:"Accepté",rejected:"Refusé"};
+ $("#body").innerHTML=(data||[]).filter(p=>p.id!==me.id).map(p=>'<div class="card"><div class="row"><div><b>'+esc(p.full_name)+'</b><div class="mut">'+esc(p.email)+(p.invite_label?" · 🎟 "+esc(p.invite_label):"")+'</div></div><span class="badge">'+labels[p.status]+'</span></div><div style="margin-top:8px">'+(p.status!=="approved"?'<button class="sm" onclick="setStatus(\\''+p.id+'\\',\\'approved\\')">Accepter</button> ':"")+(p.status!=="rejected"?'<button class="red sm" onclick="setStatus(\\''+p.id+'\\',\\'rejected\\')">Refuser</button>':"")+'</div></div>').join("")||'<p class="mut">Aucune demande.</p>';
+}
+async function setStatus(id,status){
+ const {error}=await db.from("profiles").update({status}).eq("id",id);
+ if(error)alert(error.message);else reqView();
+}
+async function invView(){
+ const {data,error}=await db.from("invites").select("*").order("created_at",{ascending:false});
+ if(error)return showError(error.message);
+ const base=location.origin+location.pathname;
+ let html='<div class="card"><b>Nouvelle invitation QR</b><input id="il" placeholder="Nom (ex. Qsm A)"><label class="mut"><input id="ia" type="checkbox" style="width:auto"> Accepter automatiquement</label><br><button onclick="addInvite()">Créer le QR</button></div>';
+ html+=(data||[]).map(i=>{
+  const url=base+"?invite="+encodeURIComponent(i.code),qr=qrcode(0,"M");qr.addData(url);qr.make();
+  return '<div class="card" style="text-align:center"><div class="row"><b>'+esc(i.label)+'</b><span class="badge">'+(i.auto_approve?"Auto":"Manuel")+(i.active?"":" · désactivé")+'</span></div><div class="qr" style="background:white;padding:10px;border-radius:12px;display:inline-block;margin:10px">'+qr.createSvgTag(5,0)+'</div><div class="mut" style="word-break:break-all">'+esc(url)+'</div><button class="sm" onclick="copyInvite(\\''+esc(url)+'\\')">Copier le lien</button><button class="ghost sm" onclick="toggleInvite(\\''+i.code+'\\','+(!i.active)+')">'+(i.active?"Désactiver":"Activer")+'</button><button class="red sm" onclick="deleteInvite(\\''+i.code+'\\')">Supprimer</button></div>';
+ }).join("")||'<p class="mut">Aucune invitation.</p>';
+ $("#body").innerHTML=html;
+}
+async function addInvite(){
+ const label=$("#il").value.trim();if(!label)return alert("Écris un nom.");
+ const {error}=await db.from("invites").insert({code:crypto.randomUUID().replace(/-/g,"").slice(0,12),label,auto_approve:$("#ia").checked});
+ if(error)alert(error.message);else invView();
+}
+async function copyInvite(url){try{await navigator.clipboard.writeText(url);alert("Lien copié.")}catch(e){alert("Copie impossible sur ce navigateur.")}}
+async function toggleInvite(code,active){
+ const {error}=await db.from("invites").update({active}).eq("code",code);
+ if(error)alert(error.message);else invView();
+}
+async function deleteInvite(code){
+ if(!confirm("Supprimer cette invitation ?"))return;
+ const {error}=await db.from("invites").delete().eq("code",code);
+ if(error)alert(error.message);else invView();
+}
+init();
+</script></div></body></html>
